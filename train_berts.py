@@ -194,17 +194,6 @@ def build_dataset(dataset_split_method:str,split_seed:int):
         # test_df中构建出X_test,y_test
         X_test, y_test = list(test_df["Text"]), list(test_df["LabelNum"])
         return X_train,y_train,X_val,y_val,X_test,y_test,num_labels
-    elif dataset_split_method == "time_tvt":
-        print("train|val|test严格按照时间切分")
-        train_df = pd.read_csv("reconstruct_dataset/time_tvt/train_dataset.csv")
-        val_df = pd.read_csv("reconstruct_dataset/time_tvt/val_dataset.csv")
-        test_df = pd.read_csv("reconstruct_dataset/time_tvt/test_dataset.csv")
-        num_labels = train_df["LabelNum"].nunique() # 应该是6(5个DL bug,1个no DL bug)
-        print(f"训练集中分类数:{num_labels}")
-        X_train, y_train = list(train_df["Text"]), list(train_df["LabelNum"])
-        X_val, y_val = list(val_df["Text"]), list(val_df["LabelNum"])
-        X_test, y_test = list(test_df["Text"]), list(test_df["LabelNum"])
-        return X_train,y_train,X_val,y_val,X_test,y_test,num_labels
     elif dataset_split_method == 'random':
         if NOCODE is True:
             df = pd.read_csv("dataset_nocode.csv")
@@ -364,7 +353,7 @@ def main():
     experiment_configs = build_experiment_configs(experiment_setting)
     repeat_num = len(experiment_configs) # 总重复实验次数
     print(f"实验重复次数:{repeat_num}")
-    dataset_split_method = "random" # random|time|time_tvt(不用)
+    dataset_split_method = "random" # random|time
     model_name = "sobert" # sobert|codebert|robert|longformer|codeT5
     model_path = None
     max_length = 512
@@ -832,6 +821,6 @@ if __name__ == "__main__":
     exp_data_dir = "/data/mml/DL_bug_classification"
     os.makedirs(exp_data_dir,exist_ok=True)
     NOCODE = False
-    exp_data_dir = os.path.join(exp_data_dir,"token_stats")
-    # main()
-    plot_token_count_boxplot()
+    main()
+    # exp_data_dir = os.path.join(exp_data_dir,"token_stats")
+    # plot_token_count_boxplot()
