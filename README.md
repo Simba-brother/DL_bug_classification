@@ -26,14 +26,14 @@ The script for sending API requests to the LLM baselines is provided in `llm.py`
 
 ### Configuration
 
-Before running the code, set the following options:
+Before running the code, set the following options in the `if __name__ == "__main__":` block of `train_berts.py`:
 
 - `exp_data_dir`: an absolute path to the directory where experiment results are stored.
 - `NOCODE`: dataset selection.
   - `True`: use `dataset_nocode.csv`.
   - `False`: use `dataset.csv`.
 
-### Settings in `main()`
+Set the following options in the `main()` function of `train_berts.py`:
 
 - `dataset_split_method`: dataset splitting strategy.
   - `random`: random split.
@@ -49,6 +49,7 @@ python train_berts.py
 ## Download
 
 The pretrained backbone models and the original dataset are available on [Google Drive](https://drive.google.com/file/d/1WFKmH9_02F_-9Fq2ucb8MEVY22TXUBw-/view?usp=drive_link).
+
 After downloading and extracting the archive, place the `basemodels` and `posts_600` folders in the root directory of this project.
 
 ## Requirements
