@@ -48,7 +48,7 @@ python train_berts.py
 
 ## Download
 
-The pretrained backbone models and the original dataset are available on [Google Drive](https://drive.google.com/file/d/1WFKmH9_02F_-9Fq2ucb8MEVY22TXUBw-/view?usp=drive_link).
+The pretrained backbone models and the original dataset are available on [Google Drive](https://drive.google.com/file/d/1DDJvSMvKZg1EXFm0pBQXLQlAwGkju7Bp/view?usp=sharing).
 
 After downloading and extracting the archive, place the `basemodels` and `posts_600` folders in the root directory of this project.
 
