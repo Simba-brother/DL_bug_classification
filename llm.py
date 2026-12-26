@@ -235,7 +235,7 @@ def chat(df, llm_name, exp_data_dir, exp_id):
     print(f"{llm_name} CSV 将保存模型自评 Confidence。", flush=True)
 
     # 提示词模板和输出目录只初始化一次。
-    with open("prompt_prob.txt", encoding="utf-8") as prompt_file:
+    with open("prompt.txt", encoding="utf-8") as prompt_file:
         prompt_template = prompt_file.read()
 
     result_name = f"{llm_name}_prob"

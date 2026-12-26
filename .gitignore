@@ -1,5 +1,6 @@
-
-n
+logs/
+.agents/
+.codex/
 __pycache__/
 *.pyc
 
@@ -29,8 +30,9 @@ codebert-base
 roberta-base/
 longformer/
 codeT5/
-
+basemodels/
 # 数据集
 data/
 Replication_Package/
-exported_posts/
+posts_600/
+

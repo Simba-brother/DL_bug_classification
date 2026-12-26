@@ -180,8 +180,8 @@ def evaluate(model, val_loader, device):
 
 def build_dataset(dataset_split_method:str,split_seed:int):
     if dataset_split_method == "time":
-        trainval_df = pd.read_csv("reconstruct_dataset/trainval_dataset.csv")
-        test_df = pd.read_csv("reconstruct_dataset/test_dataset.csv")
+        trainval_df = pd.read_csv("reconstruct_dataset/time/trainval_dataset.csv")
+        test_df = pd.read_csv("reconstruct_dataset/time/test_dataset.csv")
         num_labels = trainval_df["LabelNum"].nunique() # 应该是6(5个DL bug,1个no DL bug)
         # 从trainval中划分出，train和val
         # val_size = int(0.1 * trainval_df.shape[0])
@@ -212,29 +212,19 @@ def build_dataset(dataset_split_method:str,split_seed:int):
 
 
 
-def build_experiment_configs(experiment_setting:str):
-    if experiment_setting == "seed_15":
-        return [
-            {
-                "exp_id": str(split_seed),
-                "split_seed": split_seed,
-                "repeat_id": None,
-            }
-            for split_seed in range(42, 42 + 15)
-        ]
+def build_experiment_configs():
 
-    if experiment_setting == "seed_5_repeat_3":
-        return [
-            {
-                "exp_id": f"{split_seed}_{repeat_id}",
-                "split_seed": split_seed,
-                "repeat_id": repeat_id,
-            }
-            for split_seed in [42, 43, 44, 45, 46]
-            for repeat_id in [1, 2, 3]
-        ]
+    return [
+        {
+            "exp_id": f"{split_seed}_{repeat_id}",
+            "split_seed": split_seed,
+            "repeat_id": repeat_id,
+        }
+        for split_seed in [42, 43, 44, 45, 46]
+        for repeat_id in [1, 2, 3]
+    ]
 
-    raise ValueError("experiment_setting 只能是 seed_15 或 seed_5_repeat_3")
+
 
 
 def train(model_path,save_dir,exp_id,split_seed,device,dataset_split_method,model_name=None,max_length=512,batch_size=32):
@@ -347,32 +337,41 @@ def train(model_path,save_dir,exp_id,split_seed,device,dataset_split_method,mode
     print(f'训练模型保存在:{model_save_dir}')
     return best_info
 
+def get_basemodel_path_by_modelname(model_name):
+    model_path = ""
+    if model_name == "sobert":
+        model_path= "./basemodels/sobert"
+    elif model_name == "codebert":
+        model_path = "./codebert"
+    elif model_name == "roberta":
+        model_path = "./roberta"
+    elif model_name == "longformer":
+        model_path = "./longformer"
+    elif model_name == "codeT5":
+        model_path = "./codeT5"
+    else:
+        raise Exception("model path 参数错误")
+    return model_path
+
+def get_maxlength_batchsize_by_modelname(model_name):
+    if model_name in ["sobert","codebert","robert","roberta", "codeT5"]:
+        max_length = 512
+        batch_size = 32
+    elif model_name == "codeT5":
+        max_length = 512
+        batch_size = 8
+    return max_length, batch_size
+    
+
 def main():
     device = "cuda:4"
-    experiment_setting = "seed_5_repeat_3" # seed_15|seed_5_repeat_3
-    experiment_configs = build_experiment_configs(experiment_setting)
+    experiment_configs = build_experiment_configs()
     repeat_num = len(experiment_configs) # 总重复实验次数
     print(f"实验重复次数:{repeat_num}")
     dataset_split_method = "random" # random|time
-    model_name = "sobert" # sobert|codebert|robert|longformer|codeT5
-    model_path = None
-    max_length = 512
-    batch_size = 32
-    if model_name == "sobert":
-        model_path= "./model"
-    elif model_name == "codebert":
-        model_path = "./codebert-base"
-    elif model_name == "robert":
-        model_path = "./roberta-base"
-    elif model_name == "longformer":
-        model_path = "./longformer"
-        max_length = 1024
-        batch_size = 2
-    elif model_name == "codeT5":
-        model_path = "./codeT5"
-        batch_size = 8
-    else:
-        raise Exception("model path 参数错误")
+    model_name = "sobert" # sobert|codebert|robert|codeT5
+    model_path = get_basemodel_path_by_modelname(model_name)
+    max_length,batch_size = get_maxlength_batchsize_by_modelname(model_name)
     save_dir = os.path.join(exp_data_dir,f"trained_models",model_name)
     os.makedirs(save_dir,exist_ok=True)
     for experiment_config in experiment_configs:
@@ -380,7 +379,6 @@ def main():
         split_seed = experiment_config["split_seed"]
         repeat_id = experiment_config["repeat_id"]
         print(
-            f"实验设置:{experiment_setting},"
             f"数据集切分随机种子:{split_seed},"
             f"重复id:{repeat_id},实验id:{exp_id}"
         )
@@ -398,7 +396,7 @@ def main():
         )
 
 def token_stats():
-    model_path = "./model" # Sobert model dir
+    model_path = "./basemodels/sobert" # Sobert model dir
     tokenizer = AutoTokenizer.from_pretrained(model_path, use_fast=True)
     dataset_path = "dataset.csv"
     # 数据集
