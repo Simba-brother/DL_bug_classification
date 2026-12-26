@@ -37,7 +37,7 @@ Before running the code, set the following options:
 
 - `dataset_split_method`: dataset splitting strategy.
   - `random`: random split.
-  - `time`: chronological split.
+  - `time`: time split.
 - `model_name`: the backbone model, one of `sobert`, `codebert`, `roberta`, or `codeT5`.
 
 ### Run
